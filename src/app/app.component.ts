@@ -1,9 +1,15 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
-import { BodyComponent, FooterComponent, HeaderComponent } from './layout';
-import { NgxScrollTopComponent } from './public/ngx-scroll-top.component';
+import {
+  BodyComponent,
+  FooterComponent,
+  HeaderComponent,
+} from 'src/app/layout';
 
+import { NgxScrollTopComponent } from 'src/app/public/public';
+
+/** Demo page that is long enough to scroll. */
 @Component({
   selector: 'ngx-root',
   imports: [
@@ -17,5 +23,8 @@ import { NgxScrollTopComponent } from './public/ngx-scroll-top.component';
   styleUrl: './app.component.scss',
 })
 export class AppComponent {
-  protected readonly Array = Array;
+  protected readonly paragraphs: number[] = Array.from(
+    { length: 88 },
+    (_value: unknown, index: number): number => index,
+  );
 }

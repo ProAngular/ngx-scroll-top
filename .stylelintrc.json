@@ -1,0 +1,9 @@
+{
+  "extends": "@proangular/stylelint-config",
+  "rules": {
+    "selector-pseudo-element-disallowed-list": [
+      ["ng-deep"],
+      { "message": "Do not use ::ng-deep." }
+    ]
+  }
+}

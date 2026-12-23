@@ -42,9 +42,6 @@
 
 <!--
 <p align="center">
-  <a href="https://github.com/ProAngular/ngx-scroll-top/actions/workflows/on-merge-main-deploy-gpr.yml" target="_blank">
-    <img src="https://github.com/ProAngular/ngx-scroll-top/actions/workflows/on-merge-main-deploy-gpr.yml/badge.svg" >
-  </a>
   <a href="https://github.com/ProAngular/ngx-scroll-top/actions/workflows/on-merge-main-deploy-npmjs.yml" target="_blank">
     <img src="https://github.com/ProAngular/ngx-scroll-top/actions/workflows/on-merge-main-deploy-npmjs.yml/badge.svg" >
   </a>
@@ -197,27 +194,9 @@ Customization with optional inputs and icon
 Please submit all issues, and feature requests here:
 [https://github.com/ProAngular/ngx-scroll-top/issues](https://github.com/ProAngular/ngx-scroll-top/issues)
 
-Contribution:
-
-1. Clone the repo and create a new branch:
-
-- `git clone https://github.com/ProAngular/ngx-scroll-top.git`
-- `git checkout -b username/feature-or-bug-description`
-
-2. Bump up the version of package in `package.json` and `package-lock.json`,
-   commit all changes, push.
-
-- `git add -A`
-- `git commit -m "My commit message"`
-- `git push origin username/feature-or-bug-description`
-
-3. Submit code in published PR for review and approval. Add a good description
-   and link any possible user stories or bugs.
-
-- [Create a new pull request](https://github.com/ProAngular/ngx-scroll-top/compare).
-
-4. Allow CI actions to completely run and verify files.
-5. Add/ping reviewers and await approval.
+Want to change something yourself? The
+[contributing guide](https://github.com/ProAngular/ngx-scroll-top/blob/main/.github/CONTRIBUTING.md)
+has the setup, the code rules and how a release works.
 
 Thank you for any and all contributions!
 

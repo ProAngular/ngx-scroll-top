@@ -3,7 +3,7 @@
   <h2 align="center">&#64;proangular/ngx-scroll-top</h2>
   <h3 align="center">Scroll down to demo</h3>
   <hr />
-  @for (_ of Array(88); track $index) {
+  @for (paragraph of paragraphs; track paragraph) {
     <p>
       Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod
       tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minimssy
@@ -21,8 +21,6 @@
 <ngx-scroll-top></ngx-scroll-top>
 <!-- EXAMPLE: OPTIONS -->
 <ngx-scroll-top
-  [displayAtYPosition]="1000"
-  [zIndex]="1"
   backgroundColor="#0D58C0"
   bottomOffset="420px"
   fontColor="#FFFAFA"
@@ -30,5 +28,7 @@
   height="3rem"
   position="left"
   width="3rem"
+  [displayAtYPosition]="1000"
+  [zIndex]="1"
   >&#8686;</ngx-scroll-top
 >

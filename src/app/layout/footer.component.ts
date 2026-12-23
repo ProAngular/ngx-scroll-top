@@ -1,10 +1,11 @@
 import { Component } from '@angular/core';
 
+/** Footer that the demo keeps the button from covering. */
 @Component({
   selector: 'ngx-footer',
   styleUrl: './footer.component.scss',
   templateUrl: './footer.component.html',
 })
 export class FooterComponent {
-  public readonly currentYear = new Date().getFullYear();
+  protected readonly currentYear: number = new Date().getFullYear();
 }

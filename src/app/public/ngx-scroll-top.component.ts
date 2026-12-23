@@ -1,6 +1,9 @@
 import {
   Component,
   DestroyRef,
+  InputSignal,
+  Signal,
+  WritableSignal,
   afterNextRender,
   computed,
   inject,
@@ -8,42 +11,22 @@ import {
   signal,
 } from '@angular/core';
 
-const animationMs = 200;
+import { FadeStateEnum } from './fade-state';
+
+/** How long a fade takes. The template passes it on to the animation. */
+const ANIMATION_MS: number = 200;
 
 /** Default padding from screen edges. */
-const defaultPadding = '16px';
+const DEFAULT_PADDING: string = '16px';
 
+/**
+ * Button that appears once the page is scrolled down far enough and scrolls it
+ * back to the top.
+ */
 @Component({
   selector: 'ngx-scroll-top',
   templateUrl: './ngx-scroll-top.component.html',
   styleUrl: './ngx-scroll-top.component.scss',
-  styles: [
-    `
-      .fade-in {
-        animation: fadeIn ${animationMs}ms ease-in forwards;
-      }
-      .fade-out {
-        animation: fadeOut ${animationMs}ms ease-out forwards;
-      }
-      @keyframes fadeIn {
-        from {
-          opacity: 0;
-        }
-        to {
-          opacity: 1;
-        }
-      }
-      @keyframes fadeOut {
-        from {
-          opacity: 1;
-        }
-        to {
-          opacity: 0;
-        }
-      }
-    `,
-  ],
-  imports: [],
   host: {
     '[style.bottom]': 'styleBottom()',
     '[style.color]': 'fontColor()',
@@ -58,23 +41,22 @@ const defaultPadding = '16px';
 })
 export class NgxScrollTopComponent {
   public constructor() {
-    inject(DestroyRef).onDestroy(() => {
-      this.isDestroyed = true;
-      if (this.fadeTimeout) {
-        clearTimeout(this.fadeTimeout);
-        this.fadeTimeout = undefined;
-      }
-      if (this.animationFrameId) {
-        cancelAnimationFrame(this.animationFrameId);
-        this.animationFrameId = undefined;
-      }
+    inject(DestroyRef).onDestroy((): void => {
+      this.cancelFadeIn();
+      this.cancelFadeOut();
     });
 
-    afterNextRender(() => {
+    afterNextRender((): void => {
       this.updateButtonVisibility();
       this.updatePosition();
     });
   }
+
+  /** Set while the fade-in waits for the button to be in the DOM. */
+  private animationFrameId?: number;
+
+  /** Set once a fade-out has started. */
+  private fadeTimeout?: ReturnType<typeof setTimeout>;
 
   /**
    * Background color of the back to top button (hex string).
@@ -85,7 +67,8 @@ export class NgxScrollTopComponent {
    *
    * Tip: Define any `'x'` css property available for `'background-color: x'`
    */
-  public readonly backgroundColor = input('#0D58C0');
+  public readonly backgroundColor: InputSignal<string> =
+    input<string>('#0D58C0');
 
   /**
    * Offset `px` from bottom of page when scrolled to bottom. For example this
@@ -95,7 +78,9 @@ export class NgxScrollTopComponent {
    *
    * Example: `'250px'` or `250` because my footer is 250px in height
    */
-  public readonly bottomOffset = input<string | number>('0px');
+  public readonly bottomOffset: InputSignal<number | string> = input<
+    number | string
+  >('0px');
 
   /**
    * The back to top button will not be displayed until the user scrolls to the
@@ -105,7 +90,9 @@ export class NgxScrollTopComponent {
    *
    * Example: `'100px'` or `100`
    */
-  public readonly displayAtYPosition = input<string | number>('420px');
+  public readonly displayAtYPosition: InputSignal<number | string> = input<
+    number | string
+  >('420px');
 
   /**
    * The font color for the nested content within the back to top button.
@@ -116,7 +103,7 @@ export class NgxScrollTopComponent {
    *
    * Tip: Define any `'x'` css property available for `'color: x'`
    */
-  public readonly fontColor = input('#FFFFFF');
+  public readonly fontColor: InputSignal<string> = input<string>('#FFFFFF');
 
   /**
    * The font size for the nested content within the back to top button.
@@ -127,28 +114,30 @@ export class NgxScrollTopComponent {
    *
    * Tip: Define any `'x'` css property available for `'font-size: x'`
    */
-  public readonly fontSize = input('16px');
+  public readonly fontSize: InputSignal<string> = input<string>('16px');
 
   /**
    * Height of back to top button in string format.
    *
    * @example `'32px'` or `'2rem'`
    */
-  public readonly height = input('40px');
+  public readonly height: InputSignal<string> = input<string>('40px');
 
   /**
    * Position on-screen where the back to top button is displayed.
    *
    * Default: `'right'`
    */
-  public readonly position = input<'left' | 'right'>('right');
+  public readonly position: InputSignal<'left' | 'right'> = input<
+    'left' | 'right'
+  >('right');
 
   /**
    * Width of back to top button in string format.
    *
    * @example `'32px'` or `'2rem'`
    */
-  public readonly width = input('40px');
+  public readonly width: InputSignal<string> = input<string>('40px');
 
   /**
    * Style the `z-index` for the back to top button as needed for correct layer
@@ -156,39 +145,36 @@ export class NgxScrollTopComponent {
    *
    * Default: `999`
    */
-  public readonly zIndex = input(999);
+  public readonly zIndex: InputSignal<number> = input<number>(999);
+
+  protected readonly animationMs: number = ANIMATION_MS;
+
+  protected readonly fadeState: WritableSignal<FadeStateEnum> =
+    signal<FadeStateEnum>(FadeStateEnum.IDLE);
+
+  protected readonly FadeStateEnum = FadeStateEnum;
+
+  /** Hides the button until its fade-in starts, so it never flashes. */
+  protected readonly isButtonNotRendered: WritableSignal<boolean> =
+    signal<boolean>(true);
 
   /**
    * Whether button should be rendered in DOM.
    * It stays true during fade-in/fade-out, so animation runs.
    */
-  protected readonly shouldRenderButton = signal(false);
+  protected readonly shouldRenderButton: WritableSignal<boolean> =
+    signal<boolean>(false);
 
-  /**
-   * State of button animation: "idle", "fading-in", "fading-out".
-   */
-  protected readonly fadeState = signal<'idle' | 'fading-in' | 'fading-out'>(
-    'idle',
+  protected readonly styleBottom: WritableSignal<string> =
+    signal<string>(DEFAULT_PADDING);
+
+  protected readonly styleLeft: Signal<string> = computed<string>((): string =>
+    this.position() === 'left' ? DEFAULT_PADDING : 'unset',
   );
 
-  protected readonly isButtonNotRendered = signal(true);
-
-  protected readonly styleBottom = signal(defaultPadding);
-
-  protected readonly styleLeft = computed(() =>
-    this.position() === 'left' ? defaultPadding : 'unset',
+  protected readonly styleRight: Signal<string> = computed<string>(
+    (): string => (this.position() === 'left' ? 'unset' : DEFAULT_PADDING),
   );
-
-  protected readonly styleRight = computed(() =>
-    this.position() === 'left' ? 'unset' : defaultPadding,
-  );
-
-  /** Timeout reference for fade completion. */
-  private fadeTimeout?: ReturnType<typeof setTimeout>;
-
-  private isDestroyed = false;
-
-  private animationFrameId?: number;
 
   /** Scroll smoothly to the top of the window. */
   public scrollTop(): void {
@@ -205,41 +191,16 @@ export class NgxScrollTopComponent {
     this.updatePosition();
   }
 
-  /** Dynamically update the button position based on scroll and offsets. */
-  private updatePosition(): void {
-    const useDefaultPosition = (): void => {
-      this.styleBottom.set(defaultPadding);
-    };
-
-    if (!this.shouldRenderButton()) {
-      useDefaultPosition();
-      return;
+  private cancelFadeIn(): void {
+    if (this.animationFrameId !== undefined) {
+      cancelAnimationFrame(this.animationFrameId);
+      this.animationFrameId = undefined;
     }
+  }
 
-    try {
-      const { document, scrollY } = window;
-      const { documentElement: docEl } = document;
-      const bottomY = docEl.scrollHeight - docEl.clientHeight;
-      const bottomOffset = parsePxStringToInt(this.bottomOffset());
-      const distanceFromBottom = bottomY - scrollY;
-      const halfHeight = parsePxStringToInt(this.height()) / 2;
-      const padding = parsePxStringToInt(defaultPadding);
-
-      if (distanceFromBottom + (halfHeight - padding) < bottomOffset) {
-        // Scroll up button exceeded bottom offset, update position.
-        this.styleBottom.set(
-          `${bottomOffset - distanceFromBottom + padding}px`,
-        );
-      } else {
-        useDefaultPosition();
-      }
-    } catch (error: unknown) {
-      console.warn(
-        'Failed to update back to top button position dynamically.',
-        error,
-      );
-      useDefaultPosition();
-    }
+  private cancelFadeOut(): void {
+    clearTimeout(this.fadeTimeout);
+    this.fadeTimeout = undefined;
   }
 
   /**
@@ -247,44 +208,64 @@ export class NgxScrollTopComponent {
    * This version guarantees fade-in/fade-out animation runs using signals.
    */
   private updateButtonVisibility(): void {
-    const { scrollY } = window;
-    const displayAtYPosition = parsePxStringToInt(this.displayAtYPosition());
+    const { scrollY }: Window = window;
+    const displayAtYPosition: number = parsePxStringToInt(
+      this.displayAtYPosition(),
+    );
 
-    // Fade in
     if (!this.shouldRenderButton() && scrollY > displayAtYPosition) {
-      // Cancel any pending fade-out
-      if (this.fadeTimeout) {
-        clearTimeout(this.fadeTimeout);
-        this.fadeTimeout = undefined;
-      }
-      this.fadeState.set('idle'); // Reset fade state
+      this.cancelFadeOut();
+      this.fadeState.set(FadeStateEnum.IDLE);
       this.shouldRenderButton.set(true);
 
-      // Cancel previous animation frame if exists
-      if (this.animationFrameId) {
-        cancelAnimationFrame(this.animationFrameId);
-      }
-
-      // Schedule and track new animation frame
-      const animationFrameId = requestAnimationFrame(() => {
-        if (this.isDestroyed) return;
-        this.fadeState.set('fading-in');
+      // A background tab runs timers but no animation frames, so the frame of
+      // an earlier fade-in can still be waiting.
+      this.cancelFadeIn();
+      this.animationFrameId = requestAnimationFrame((): void => {
+        this.fadeState.set(FadeStateEnum.FADING_IN);
         this.isButtonNotRendered.set(false);
         this.animationFrameId = undefined;
       });
+    } else if (this.shouldRenderButton() && scrollY <= displayAtYPosition) {
+      this.fadeState.set(FadeStateEnum.FADING_OUT);
+      this.cancelFadeOut();
+      this.fadeTimeout = setTimeout((): void => {
+        this.shouldRenderButton.set(false);
+        this.fadeState.set(FadeStateEnum.IDLE);
+      }, ANIMATION_MS);
+    }
+  }
 
-      this.animationFrameId = animationFrameId;
+  /** Dynamically update the button position based on scroll and offsets. */
+  private updatePosition(): void {
+    if (!this.shouldRenderButton()) {
+      this.styleBottom.set(DEFAULT_PADDING);
+      return;
     }
 
-    // Fade out
-    else if (this.shouldRenderButton() && scrollY <= displayAtYPosition) {
-      this.fadeState.set('fading-out');
-      if (this.fadeTimeout) clearTimeout(this.fadeTimeout);
-      this.fadeTimeout = setTimeout(() => {
-        if (this.isDestroyed) return;
-        this.shouldRenderButton.set(false);
-        this.fadeState.set('idle');
-      }, animationMs);
+    try {
+      const { document, scrollY }: Window = window;
+      const { clientHeight, scrollHeight }: HTMLElement =
+        document.documentElement;
+      const bottomY: number = scrollHeight - clientHeight;
+      const bottomOffset: number = parsePxStringToInt(this.bottomOffset());
+      const distanceFromBottom: number = bottomY - scrollY;
+      const halfHeight: number = parsePxStringToInt(this.height()) / 2;
+      const padding: number = parsePxStringToInt(DEFAULT_PADDING);
+      const isPastOffset: boolean =
+        distanceFromBottom + (halfHeight - padding) < bottomOffset;
+
+      this.styleBottom.set(
+        isPastOffset
+          ? `${bottomOffset - distanceFromBottom + padding}px`
+          : DEFAULT_PADDING,
+      );
+    } catch (error: unknown) {
+      console.warn(
+        'Failed to update back to top button position dynamically.',
+        error,
+      );
+      this.styleBottom.set(DEFAULT_PADDING);
     }
   }
 }
@@ -295,6 +276,6 @@ export class NgxScrollTopComponent {
  * @param value - string/number that could be '40px', '16', 32, etc.
  * @returns parsed integer value.
  */
-function parsePxStringToInt(value: string | number): number {
+function parsePxStringToInt(value: number | string): number {
   return parseInt(value.toString(), 10);
 }

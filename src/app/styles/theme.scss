@@ -1,0 +1,7 @@
+@use 'colors' as colors;
+
+html {
+  --color-brand: #{colors.$blue};
+  --color-on-brand: #{colors.$white};
+  --color-surface: #{colors.$white};
+}

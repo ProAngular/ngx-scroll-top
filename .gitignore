@@ -7,7 +7,7 @@
 /bazel-out
 
 # Node
-/node_modules
+node_modules/
 npm-debug.log
 yarn-error.log
 
@@ -29,7 +29,7 @@ yarn-error.log
 .history/*
 
 # Miscellaneous
-/.angular/cache
+.angular/
 .sass-cache/
 /connect.lock
 /coverage
@@ -41,5 +41,8 @@ testem.log
 .DS_Store
 Thumbs.db
 
-# Local tool caches (npm, Cypress, Angular)
-/.cache/
+# Local tool caches
+.cache/
+.eslintcache
+.stylelintcache
+*.tsbuildinfo
