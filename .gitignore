@@ -1,46 +1,34 @@
-# See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
-
-# Compiled output
-/dist
-/tmp
-/out-tsc
-/bazel-out
-
-# Node
+# Dependencies
 node_modules/
-npm-debug.log
-yarn-error.log
 
-# IDEs and editors
-.idea/
-.project
-.classpath
-.c9/
-*.launch
-.settings/
-*.sublime-workspace
-
-# Visual Studio Code
-.vscode/*
-!.vscode/settings.json
-!.vscode/extensions.json
-.history/*
-
-# Miscellaneous
+# Caches
 .angular/
-.sass-cache/
-/connect.lock
-/coverage
-/libpeerconnection.log
-testem.log
-/typings
-
-# System files
-.DS_Store
-Thumbs.db
-
-# Local tool caches
 .cache/
 .eslintcache
 .stylelintcache
 *.tsbuildinfo
+
+# Build and test output
+coverage/
+dist/
+
+# Logs and packages
+*.log
+*.tgz
+
+# Local environment files
+.env
+.env.*
+!.env.example
+*.local
+
+# Credentials, which never belong in a repository
+*.pem
+
+# Editors and system files
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.DS_Store
+Thumbs.db

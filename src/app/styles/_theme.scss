@@ -1,0 +1,19 @@
+@use '@angular/material' as mat;
+@use 'colors' as colors;
+
+:root {
+  --color-brand: #{colors.$blue};
+  --color-on-brand: #{colors.$white};
+  --color-surface: #{colors.$white};
+
+  color-scheme: light;
+
+  // The header is a toolbar from Angular Material.
+  @include mat.theme(
+    (
+      color: mat.$blue-palette,
+      typography: Roboto,
+      density: 0,
+    )
+  );
+}

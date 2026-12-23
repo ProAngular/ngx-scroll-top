@@ -1,5 +1,4 @@
 {
-  "$schema": "https://json.schemastore.org/tsconfig",
   "compileOnSave": false,
   "compilerOptions": {
     "strict": true,
@@ -16,6 +15,7 @@
     "target": "ES2022",
     "module": "preserve",
     "paths": {
+      "package.json": ["./package.json"],
       "src/*": ["./src/*"]
     }
   },

@@ -1,9 +1,7 @@
-@use 'variables' as var;
-
 :host,
 mat-toolbar {
   background-color: var(--color-brand);
-  block-size: var.$header-height;
+  block-size: var(--header-block-size);
   inline-size: 100%;
   inset-block-start: 0;
   inset-inline-start: 0;

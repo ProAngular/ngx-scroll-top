@@ -13,9 +13,8 @@ export default defineConfig({
         'src/app/public/public.ts',
         // The entry point only starts the demo.
         'src/main.ts',
-        // Lists of providers and routes without logic.
+        // A list of providers. The build starts them.
         'src/app/app.config.ts',
-        'src/app/app.routes.ts',
         // Settings without logic, and the tests themselves.
         'src/vitest.config.ts',
         'src/**/*.spec.ts',

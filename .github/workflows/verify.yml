@@ -33,5 +33,5 @@ jobs:
       - run: npm run typecheck
       # Both suites fail below 100 percent coverage.
       - run: npm test
-      - run: npm run build:prod
-      - run: npm run npm-build-package
+      - run: npm run build
+      - run: npm run build:package

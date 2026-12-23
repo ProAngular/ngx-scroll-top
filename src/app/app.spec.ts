@@ -1,20 +1,23 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
 
 import { expectAccessibleNames, queryElement } from 'src/app/testing';
 
-import { AppComponent } from './app.component';
+import { App } from './app';
 
 async function setup(): Promise<HTMLElement> {
-  TestBed.configureTestingModule({ providers: [provideRouter([])] });
-  const fixture: ComponentFixture<AppComponent> =
-    TestBed.createComponent(AppComponent);
+  const fixture: ComponentFixture<App> = TestBed.createComponent(App);
   await fixture.whenStable();
 
   return queryElement(document, 'ngx-body', HTMLElement);
 }
 
-describe('AppComponent', (): void => {
+describe('App', (): void => {
+  it('has one main heading', async (): Promise<void> => {
+    await setup();
+
+    expect(document.querySelectorAll('main h1')).toHaveLength(1);
+  });
+
   it('fills the page with enough text to scroll', async (): Promise<void> => {
     const body: HTMLElement = await setup();
 

@@ -1,7 +1,7 @@
 <ngx-header />
 <ngx-body>
-  <h2 align="center">&#64;proangular/ngx-scroll-top</h2>
-  <h3 align="center">Scroll down to demo</h3>
+  <h1>&#64;proangular/ngx-scroll-top</h1>
+  <h2>Scroll down to demo</h2>
   <hr />
   @for (paragraph of paragraphs; track paragraph) {
     <p>
@@ -14,12 +14,13 @@
       deserunt mollit anim id est laborum.
     </p>
   }
-  <router-outlet />
 </ngx-body>
-<ngx-footer #footer />
-<!-- EXAMPLE: DEFAULT -->
-<ngx-scroll-top></ngx-scroll-top>
-<!-- EXAMPLE: OPTIONS -->
+<ngx-footer />
+
+<!-- The button as it is without any input. -->
+<ngx-scroll-top />
+
+<!-- The button with other colors, sizes and content. -->
 <ngx-scroll-top
   backgroundColor="#0D58C0"
   bottomOffset="420px"

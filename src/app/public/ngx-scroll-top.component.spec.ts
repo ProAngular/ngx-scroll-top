@@ -7,9 +7,10 @@ import { expectAccessibleNames, queryElement } from 'src/app/testing';
 
 import { NgxScrollTopComponent } from './ngx-scroll-top.component';
 
+/** A page with a button whose inputs a test can change. */
 @Component({
-  selector: 'ngx-scroll-top-test-host',
   imports: [NgxScrollTopComponent],
+  selector: 'ngx-example',
   template: `
     <ngx-scroll-top
       [backgroundColor]="backgroundColor()"
@@ -23,7 +24,7 @@ import { NgxScrollTopComponent } from './ngx-scroll-top.component';
     </ngx-scroll-top>
   `,
 })
-class TestHostComponent {
+class Example {
   public readonly backgroundColor: WritableSignal<string> =
     signal<string>('red');
   public readonly bottomOffset: WritableSignal<number | string> = signal<
@@ -41,8 +42,8 @@ class TestHostComponent {
 
 interface TestPage {
   element: HTMLElement;
-  fixture: ComponentFixture<TestHostComponent>;
-  host: TestHostComponent;
+  fixture: ComponentFixture<Example>;
+  host: Example;
 }
 
 function setScrollY(value: number): void {
@@ -69,8 +70,7 @@ function getButton(): HTMLButtonElement {
 
 async function setup(scrollY: number = 0): Promise<TestPage> {
   setScrollY(scrollY);
-  const fixture: ComponentFixture<TestHostComponent> =
-    TestBed.createComponent(TestHostComponent);
+  const fixture: ComponentFixture<Example> = TestBed.createComponent(Example);
   await fixture.whenStable();
 
   return {

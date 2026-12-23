@@ -24,9 +24,6 @@ const DEFAULT_PADDING: string = '16px';
  * back to the top.
  */
 @Component({
-  selector: 'ngx-scroll-top',
-  templateUrl: './ngx-scroll-top.component.html',
-  styleUrl: './ngx-scroll-top.component.scss',
   host: {
     '[style.bottom]': 'styleBottom()',
     '[style.color]': 'fontColor()',
@@ -38,6 +35,9 @@ const DEFAULT_PADDING: string = '16px';
     '[style.z-index]': 'zIndex()',
     '(window:scroll)': 'onWindowScroll()',
   },
+  selector: 'ngx-scroll-top',
+  styleUrl: './ngx-scroll-top.component.scss',
+  templateUrl: './ngx-scroll-top.component.html',
 })
 export class NgxScrollTopComponent {
   public constructor() {

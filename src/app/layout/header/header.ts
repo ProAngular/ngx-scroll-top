@@ -3,9 +3,9 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 
 /** Fixed header with the logo and the repository link. */
 @Component({
-  selector: 'ngx-header',
   imports: [MatToolbarModule],
-  styleUrl: './header.component.scss',
-  templateUrl: './header.component.html',
+  selector: 'ngx-header',
+  styleUrl: './header.scss',
+  templateUrl: './header.html',
 })
-export class HeaderComponent {}
+export class Header {}

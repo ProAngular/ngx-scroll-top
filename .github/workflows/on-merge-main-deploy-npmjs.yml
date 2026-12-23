@@ -70,7 +70,7 @@ jobs:
           npm install --global "$(node --print
           "require('./package.json').packageManager")"
       - run: npm ci
-      - run: npm run npm-build-package
+      - run: npm run build:package
       - run: npm publish ./dist/npm
 
   publish_github:
@@ -94,7 +94,7 @@ jobs:
           npm install --global "$(node --print
           "require('./package.json').packageManager")"
       - run: npm ci
-      - run: npm run npm-build-package
+      - run: npm run build:package
       # Only this step uses GitHub's registry, because the dev dependencies in
       # the same scope come from npm.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0

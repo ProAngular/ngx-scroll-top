@@ -13,14 +13,13 @@
   "packageManager": "npm@12.2.2",
   "scripts": {
     "build": "ng build",
-    "build:prod": "ng build --configuration production",
+    "build:package": "ng run ngx-scroll-top:package && tsx --tsconfig .scripts/tsconfig.json .scripts/clean-manifest.cli.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "ng lint",
     "lint:fix": "ng lint --fix",
     "lint:staged": "lint-staged",
     "ng": "ng",
-    "npm-build-package": "ng run ngx-scroll-top:build-package && tsx --tsconfig .scripts/tsconfig.json .scripts/clean-manifest.cli.ts",
     "prepare": "node .scripts/prepare.cli.ts",
     "start": "ng serve --open",
     "stylelint": "stylelint \"src/**/*.scss\"",
@@ -29,8 +28,9 @@
     "test:app": "ng test",
     "test:scripts": "vitest run --config .scripts/vitest.config.ts",
     "test:watch": "ng test --watch --no-coverage",
-    "typecheck": "npm run typecheck:app && npm run typecheck:specs && npm run typecheck:scripts",
+    "typecheck": "npm run typecheck:app && npm run typecheck:library && npm run typecheck:specs && npm run typecheck:scripts",
     "typecheck:app": "ngc --project tsconfig.app.json --noEmit",
+    "typecheck:library": "ngc --project tsconfig.lib.json --noEmit",
     "typecheck:scripts": "tsc --project .scripts/tsconfig.json",
     "typecheck:specs": "tsc --project tsconfig.spec.json --noEmit",
     "update:angular": "ng update",
@@ -54,7 +54,6 @@
     "@angular/forms": "^22.3.4",
     "@angular/material": "^22.3.4",
     "@angular/platform-browser": "^22.3.4",
-    "@angular/router": "^22.3.4",
     "@proangular/eslint-config": "^22.0.0",
     "@proangular/prettier-config": "^22.0.0",
     "@proangular/stylelint-config": "^22.0.0",
@@ -87,16 +86,16 @@
     "url": "git+https://github.com/ProAngular/ngx-scroll-top.git"
   },
   "keywords": [
-    "pro",
     "angular",
-    "scroll",
-    "top",
-    "ngx-scroll-top",
-    "scroll-top",
-    "scroll to top",
-    "ngx",
     "animate",
-    "button"
+    "button",
+    "ngx",
+    "ngx-scroll-top",
+    "pro",
+    "scroll",
+    "scroll to top",
+    "scroll-top",
+    "top"
   ],
   "bugs": {
     "url": "https://github.com/ProAngular/ngx-scroll-top/issues"
@@ -112,8 +111,8 @@
     ".": "./src/app/public/public.ts"
   },
   "allowScripts": {
-    "esbuild@0.28.2": true,
     "@parcel/watcher@2.6.0": true,
+    "esbuild@0.28.2": true,
     "lmdb@3.5.9": true,
     "msgpackr-extract@3.0.7": true
   },

@@ -1,8 +1,6 @@
-@use 'variables' as var;
-
 :host {
   display: block;
-  inset-block-start: var.$header-height;
+  inset-block-start: var(--header-block-size);
   inset-inline-start: 0;
   min-block-size: 90vh;
   padding: 1rem;

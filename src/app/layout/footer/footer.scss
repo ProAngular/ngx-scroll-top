@@ -1,8 +1,6 @@
-@use 'variables' as var;
-
 :host {
   display: block;
-  margin-block-start: var.$header-height;
+  margin-block-start: var(--header-block-size);
 }
 
 footer {
