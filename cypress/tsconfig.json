@@ -1,0 +1,15 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "types": ["cypress", "node"],
+    "paths": {
+      "package.json": ["../package.json"],
+      "src/*": ["../src/*"],
+      "support/*": ["./support/*"]
+    }
+  },
+  "files": [],
+  "include": ["**/*.ts"],
+  "exclude": ["node_modules"],
+  "references": []
+}

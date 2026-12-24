@@ -10,6 +10,9 @@ node_modules/
 
 # Build and test output
 coverage/
+cypress/downloads/
+cypress/screenshots/
+cypress/videos/
 dist/
 
 # Logs and packages

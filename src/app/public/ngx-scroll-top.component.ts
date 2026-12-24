@@ -4,11 +4,12 @@ import {
   InputSignal,
   Signal,
   WritableSignal,
-  afterNextRender,
+  afterRenderEffect,
   computed,
   inject,
   input,
   signal,
+  untracked,
 } from '@angular/core';
 
 import { FadeStateEnum } from './fade-state';
@@ -33,7 +34,8 @@ const DEFAULT_PADDING: string = '16px';
     '[style.right]': 'styleRight()',
     '[style.width]': 'width()',
     '[style.z-index]': 'zIndex()',
-    '(window:scroll)': 'onWindowScroll()',
+    '(window:resize)': 'updateButton()',
+    '(window:scroll)': 'updateButton()',
   },
   selector: 'ngx-scroll-top',
   styleUrl: './ngx-scroll-top.component.scss',
@@ -46,9 +48,13 @@ export class NgxScrollTopComponent {
       this.cancelFadeOut();
     });
 
-    afterNextRender((): void => {
-      this.updateButtonVisibility();
-      this.updatePosition();
+    // Runs once the page is there, and again when one of these inputs changes.
+    afterRenderEffect((): void => {
+      this.bottomOffset();
+      this.displayAtYPosition();
+      untracked((): void => {
+        this.updateButton();
+      });
     });
   }
 
@@ -154,10 +160,6 @@ export class NgxScrollTopComponent {
 
   protected readonly FadeStateEnum = FadeStateEnum;
 
-  /** Hides the button until its fade-in starts, so it never flashes. */
-  protected readonly isButtonNotRendered: WritableSignal<boolean> =
-    signal<boolean>(true);
-
   /**
    * Whether button should be rendered in DOM.
    * It stays true during fade-in/fade-out, so animation runs.
@@ -185,9 +187,14 @@ export class NgxScrollTopComponent {
     });
   }
 
-  /** Window scroll event listener, bound through `host`. */
-  protected onWindowScroll(): void {
-    this.updateButtonVisibility();
+  /** Shows, hides and moves the button to match how far the page is scrolled. */
+  protected updateButton(): void {
+    if (window.scrollY > parsePxStringToInt(this.displayAtYPosition())) {
+      this.show();
+    } else {
+      this.hide();
+    }
+
     this.updatePosition();
   }
 
@@ -203,36 +210,31 @@ export class NgxScrollTopComponent {
     this.fadeTimeout = undefined;
   }
 
-  /**
-   * Controls when to show/hide the button and triggers CSS animation.
-   * This version guarantees fade-in/fade-out animation runs using signals.
-   */
-  private updateButtonVisibility(): void {
-    const { scrollY }: Window = window;
-    const displayAtYPosition: number = parsePxStringToInt(
-      this.displayAtYPosition(),
-    );
-
-    if (!this.shouldRenderButton() && scrollY > displayAtYPosition) {
-      this.cancelFadeOut();
-      this.fadeState.set(FadeStateEnum.IDLE);
-      this.shouldRenderButton.set(true);
-
-      // A background tab runs timers but no animation frames, so the frame of
-      // an earlier fade-in can still be waiting.
-      this.cancelFadeIn();
-      this.animationFrameId = requestAnimationFrame((): void => {
-        this.fadeState.set(FadeStateEnum.FADING_IN);
-        this.isButtonNotRendered.set(false);
-        this.animationFrameId = undefined;
-      });
-    } else if (this.shouldRenderButton() && scrollY <= displayAtYPosition) {
+  private hide(): void {
+    if (this.fadeState() === FadeStateEnum.FADING_IN) {
       this.fadeState.set(FadeStateEnum.FADING_OUT);
-      this.cancelFadeOut();
       this.fadeTimeout = setTimeout((): void => {
-        this.shouldRenderButton.set(false);
         this.fadeState.set(FadeStateEnum.IDLE);
+        this.shouldRenderButton.set(false);
       }, ANIMATION_MS);
+    } else if (this.fadeState() === FadeStateEnum.IDLE) {
+      // Nobody has seen the button yet, so there is nothing to fade out.
+      this.cancelFadeIn();
+      this.shouldRenderButton.set(false);
+    }
+  }
+
+  private show(): void {
+    if (this.fadeState() === FadeStateEnum.FADING_OUT) {
+      // Somebody scrolled back down before the button was gone.
+      this.cancelFadeOut();
+      this.fadeState.set(FadeStateEnum.FADING_IN);
+    } else if (!this.shouldRenderButton()) {
+      this.shouldRenderButton.set(true);
+      this.animationFrameId = requestAnimationFrame((): void => {
+        this.animationFrameId = undefined;
+        this.fadeState.set(FadeStateEnum.FADING_IN);
+      });
     }
   }
 
@@ -250,15 +252,12 @@ export class NgxScrollTopComponent {
       const bottomY: number = scrollHeight - clientHeight;
       const bottomOffset: number = parsePxStringToInt(this.bottomOffset());
       const distanceFromBottom: number = bottomY - scrollY;
-      const halfHeight: number = parsePxStringToInt(this.height()) / 2;
       const padding: number = parsePxStringToInt(DEFAULT_PADDING);
-      const isPastOffset: boolean =
-        distanceFromBottom + (halfHeight - padding) < bottomOffset;
+      /** How much of the offset the window shows. */
+      const overlap: number = bottomOffset - distanceFromBottom;
 
       this.styleBottom.set(
-        isPastOffset
-          ? `${bottomOffset - distanceFromBottom + padding}px`
-          : DEFAULT_PADDING,
+        overlap > 0 ? `${overlap + padding}px` : DEFAULT_PADDING,
       );
     } catch (error: unknown) {
       console.warn(

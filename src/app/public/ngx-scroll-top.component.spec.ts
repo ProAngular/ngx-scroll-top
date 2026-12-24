@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import type { MockInstance } from 'vitest';
 
-import { expectAccessibleNames, queryElement } from 'src/app/testing';
+import { expectAccessibleNames, getHost, queryElement } from 'src/app/testing';
 
 import { NgxScrollTopComponent } from './ngx-scroll-top.component';
 
@@ -172,38 +172,82 @@ describe('NgxScrollTopComponent', (): void => {
       expect(findButton()).toBeNull();
     });
 
-    await showButton(page);
+    await scrollTo(page, 500);
+    expect(getButton().className).toBe('not-rendered');
 
-    expect(findButton()).not.toBeNull();
+    await vi.waitFor((): void => {
+      expect(getButton().className).toBe('fade-in');
+    });
   });
 
-  it('drops the frame of an earlier fade-in that never ran', async (): Promise<void> => {
+  it('stays when scrolled back down while it fades out', async (): Promise<void> => {
     const page: TestPage = await setup();
-    // A background tab holds back animation frames but not timers.
+    await showButton(page);
+
+    await scrollTo(page, 0);
+    expect(getButton().className).toBe('fade-out');
+    await scrollTo(page, 500);
+    expect(getButton().className).toBe('fade-in');
+
+    // Longer than the fade-out, which would have removed it by then.
+    await new Promise<void>((resolve: () => void): void => {
+      setTimeout(resolve, 300);
+    });
+    expect(getButton().className).toBe('fade-in');
+  });
+
+  it('fades out once however often the page scrolls', async (): Promise<void> => {
+    const page: TestPage = await setup();
+    await showButton(page);
+    const startTimer: MockInstance<typeof setTimeout> = vi.spyOn(
+      window,
+      'setTimeout',
+    );
+
+    await scrollTo(page, 50);
+    await scrollTo(page, 20);
+    await scrollTo(page, 0);
+
+    expect(
+      startTimer.mock.calls.filter(
+        ([, delay]: Parameters<typeof setTimeout>): boolean => delay === 200,
+      ),
+    ).toHaveLength(1);
+  });
+
+  it('leaves at once when its fade-in never started', async (): Promise<void> => {
+    const page: TestPage = await setup();
+    // A background tab holds back animation frames.
     vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(42);
     const cancel: MockInstance<typeof cancelAnimationFrame> = vi.spyOn(
       window,
       'cancelAnimationFrame',
     );
     await scrollTo(page, 500);
-    await scrollTo(page, 0);
-    await vi.waitFor((): void => {
-      expect(findButton()).toBeNull();
-    });
-    cancel.mockClear();
 
+    await scrollTo(page, 0);
+
+    expect(findButton()).toBeNull();
+    expect(cancel).toHaveBeenCalledWith(42);
+  });
+
+  it('starts no fade-in after it is destroyed', async (): Promise<void> => {
+    const page: TestPage = await setup();
+    vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(42);
+    const cancel: MockInstance<typeof cancelAnimationFrame> = vi.spyOn(
+      window,
+      'cancelAnimationFrame',
+    );
     await scrollTo(page, 500);
+
+    page.fixture.destroy();
 
     expect(cancel).toHaveBeenCalledWith(42);
   });
 
-  it('runs nothing after it is destroyed', async (): Promise<void> => {
+  it('ends no fade-out after it is destroyed', async (): Promise<void> => {
     const page: TestPage = await setup();
-    vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(42);
-    const cancelFrame: MockInstance<typeof cancelAnimationFrame> = vi.spyOn(
-      window,
-      'cancelAnimationFrame',
-    );
+    await showButton(page);
     const startTimer: MockInstance<typeof setTimeout> = vi.spyOn(
       window,
       'setTimeout',
@@ -212,8 +256,6 @@ describe('NgxScrollTopComponent', (): void => {
       window,
       'clearTimeout',
     );
-    await scrollTo(page, 500);
-    startTimer.mockClear();
     setScrollY(0);
     window.dispatchEvent(new Event('scroll'));
     const fadeOut: unknown = startTimer.mock.results.find(
@@ -223,7 +265,6 @@ describe('NgxScrollTopComponent', (): void => {
 
     page.fixture.destroy();
 
-    expect(cancelFrame).toHaveBeenCalledWith(42);
     expect(fadeOut).toBeDefined();
     expect(cancelTimer).toHaveBeenCalledWith(fadeOut);
   });
@@ -288,6 +329,63 @@ describe('NgxScrollTopComponent', (): void => {
 
     await scrollTo(page, 1200);
     expect(page.element.style.bottom).toBe('266px');
+  });
+
+  it('never moves down for a height in another unit', async (): Promise<void> => {
+    setPageHeight(2000, 800);
+    setScrollY(500);
+    const fixture: ComponentFixture<NgxScrollTopComponent> =
+      TestBed.createComponent(NgxScrollTopComponent);
+    fixture.componentRef.setInput('bottomOffset', 250);
+    fixture.componentRef.setInput('height', '3rem');
+    await fixture.whenStable();
+
+    // The footer begins right below the window.
+    setScrollY(940);
+    window.dispatchEvent(new Event('scroll'));
+    await fixture.whenStable();
+
+    expect(getHost(fixture).style.bottom).toBe('16px');
+  });
+
+  it('moves up when the window grows into the bottom offset', async (): Promise<void> => {
+    const page: TestPage = await setup();
+    page.host.bottomOffset.set(250);
+    setPageHeight(2000, 800);
+    await scrollTo(page, 900);
+    expect(page.element.style.bottom).toBe('16px');
+
+    setPageHeight(2000, 1000);
+    window.dispatchEvent(new Event('resize'));
+    await page.fixture.whenStable();
+
+    expect(page.element.style.bottom).toBe('166px');
+  });
+
+  it('follows its inputs without a scroll', async (): Promise<void> => {
+    const page: TestPage = await setup();
+    setPageHeight(2000, 800);
+    await showButton(page);
+    await scrollTo(page, 1200);
+    expect(page.element.style.bottom).toBe('16px');
+
+    page.host.bottomOffset.set(250);
+    await page.fixture.whenStable();
+    expect(page.element.style.bottom).toBe('266px');
+
+    page.host.threshold.set(1500);
+    await page.fixture.whenStable();
+    expect(getButton().className).toBe('fade-out');
+  });
+
+  it('keeps the default position without a number as the offset', async (): Promise<void> => {
+    const page: TestPage = await setup();
+    page.host.bottomOffset.set('auto');
+    setPageHeight(2000, 800);
+
+    await scrollTo(page, 1200);
+
+    expect(page.element.style.bottom).toBe('16px');
   });
 
   it('keeps the default position when the page cannot be measured', async (): Promise<void> => {

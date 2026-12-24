@@ -8,6 +8,11 @@ function readLines(file: string): string[] {
   return readFileSync(join(FOLDER, file), 'utf8').split(/\r?\n/);
 }
 
+function countLines(file: string, pattern: RegExp): number {
+  return readLines(file).filter((line: string): boolean => pattern.test(line))
+    .length;
+}
+
 describe('GitHub workflows', (): void => {
   it.each(FILES)(
     'pins every action in %s to a commit',
@@ -34,6 +39,12 @@ describe('GitHub workflows', (): void => {
       '  contents: read',
       '',
     ]);
+  });
+
+  it.each(FILES)('gives every job in %s a time limit', (file: string): void => {
+    const runners: number = countLines(file, /^ {4}runs-on: /);
+
+    expect(countLines(file, /^ {4}timeout-minutes: \d+$/)).toBe(runners);
   });
 
   it.each(FILES)(

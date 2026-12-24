@@ -3,7 +3,7 @@
     aria-label="Scroll to top"
     [class.fade-in]="fadeState() === FadeStateEnum.FADING_IN"
     [class.fade-out]="fadeState() === FadeStateEnum.FADING_OUT"
-    [class.not-rendered]="isButtonNotRendered()"
+    [class.not-rendered]="fadeState() === FadeStateEnum.IDLE"
     [style.animation-duration.ms]="animationMs"
     [style.background-color]="backgroundColor()"
     (click)="scrollTop()"

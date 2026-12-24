@@ -10,6 +10,8 @@ is published.
 | `src/app/testing` | Helpers for the unit tests of both.                     |
 | `.scripts`        | Scripts for the repository itself, with their own tests |
 
+`cypress` holds the browser tests, as a package of its own.
+
 ## Set up
 
 You need [Node.js](https://nodejs.org) 24.24 or a later 24 release, and npm
@@ -36,6 +38,27 @@ npm start
 | `npm run lint:fix`      | Checks the code and fixes what it can                 |
 | `npm run stylelint:fix` | Checks the styles and fixes what it can               |
 | `npm run typecheck`     | Checks the types of the demo, library, specs, scripts |
+
+## Tests
+
+| What                   | Tool    | Command                  |
+| ---------------------- | ------- | ------------------------ |
+| The library and demo   | Vitest  | `npm run test:app`       |
+| Scripts in `.scripts/` | Vitest  | `npm run test:scripts`   |
+| Both, in Chrome        | Cypress | `npm run test:component` |
+
+`npm test` runs the first two, and both need 100 percent coverage. Cypress needs
+Google Chrome and is a package of its own, so install it once with
+`npm run cypress:install`. `npm run cypress:open` opens it to pick the tests.
+
+- Unit tests are next to the file they test. A local `setup()` function builds
+  what a test needs, so no test depends on another.
+- jsdom has no layout, no focus outline and no animation. Test those in the
+  browser.
+- `checkAccessibility` runs the WCAG 2.2 AA rules of axe on the whole page. Do
+  not turn off a rule or leave out an element. Fix the page.
+- The demo is a single page, so its component test already covers all of it and
+  there are no end-to-end tests.
 
 ## Code rules
 

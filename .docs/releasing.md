@@ -12,10 +12,11 @@ package. Nobody tags or publishes by hand.
    for its checks to pass.
 4. Squash merge it.
 
-The Release workflow then runs the checks again, creates the `vX.Y.Z` tag and
-publishes that tag to npm, with provenance, and to GitHub Packages. If the tag
-already exists it stops without publishing, so do not create the tag or a GitHub
-release for it before the workflow has run.
+The Release workflow first looks for the tag of the version. If there is none,
+it runs the checks again, creates the `vX.Y.Z` tag and publishes that tag to
+npm, with provenance, and to GitHub Packages. If the tag already exists it stops
+there without running the checks, so do not create the tag or a GitHub release
+for it before the workflow has run.
 
 If publishing fails after the tag was created, fix the cause and use "Re-run
 failed jobs" on that run. A new run finds the tag and publishes nothing.
@@ -30,4 +31,5 @@ The major version matches the Angular major, so `22.x.x` goes with Angular 22.
   package on npm first.
 - The rules of `main` require the check `verify_pull_request`, which is the name
   of the job in `verify.yml`. Renaming the job means changing the rules too, or
-  no pull request can be merged.
+  no pull request can be merged. The rules need the check `Cypress` as well, or
+  a failed browser test does not stop a merge.

@@ -14,43 +14,62 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  verify:
-    uses: ./.github/workflows/verify.yml
-
-  # Creates the version's tag. A merge that leaves the version alone finds the
-  # tag already there and releases nothing.
-  tag:
-    needs: verify
+  # A merge that leaves the version alone finds its tag already there. Then every
+  # job below is skipped, because each one needs the one before it.
+  version:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    timeout-minutes: 5
     outputs:
-      created: ${{ steps.tag.outputs.created }}
-      name: ${{ steps.tag.outputs.name }}
+      is_new: ${{ steps.version.outputs.is_new }}
+      tag: ${{ steps.version.outputs.tag }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Tag the version in package.json
-        id: tag
+        with:
+          persist-credentials: false
+      - name: Look for the tag of the version in package.json
+        id: version
         run: |
-          name="v$(node --print "require('./package.json').version")"
-          echo "name=$name" >> "$GITHUB_OUTPUT"
+          tag="v$(node --print "require('./package.json').version")"
+          # On a line of its own, so the job fails when GitHub does not answer.
+          existing="$(git ls-remote --tags origin "refs/tags/$tag")"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
-          if [ -n "$(git ls-remote --tags origin "refs/tags/$name")" ]; then
-            echo "$name already exists, so there is nothing to release."
-            echo "created=false" >> "$GITHUB_OUTPUT"
-            exit 0
+          if [ -n "$existing" ]; then
+            echo "$tag already exists, so there is nothing to release."
+            echo "is_new=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "$tag is new, so this merge releases it."
+            echo "is_new=true" >> "$GITHUB_OUTPUT"
           fi
 
-          git tag "$name"
-          git push origin "refs/tags/$name"
-          echo "created=true" >> "$GITHUB_OUTPUT"
+  # The pull request ran these checks, but maybe on an older `main`, and nobody
+  # can replace a version on npm.
+  verify:
+    needs: version
+    if: needs.version.outputs.is_new == 'true'
+    uses: ./.github/workflows/verify.yml
+
+  tag:
+    needs: [version, verify]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Tag the version
+        env:
+          TAG: ${{ needs.version.outputs.tag }}
+        run: |
+          git tag "$TAG"
+          git push origin "refs/tags/$TAG"
 
   # Both publish jobs live in this workflow because a tag pushed with the
   # workflow's own token does not start another one.
   publish_npm:
-    needs: tag
-    if: needs.tag.outputs.created == 'true'
+    needs: [version, tag]
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
       # Lets npm trust this workflow and attach provenance, with no stored token.
@@ -59,7 +78,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          ref: refs/tags/${{ needs.tag.outputs.name }}
+          ref: refs/tags/${{ needs.version.outputs.tag }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: package.json
@@ -74,9 +93,9 @@ jobs:
       - run: npm publish ./dist/npm
 
   publish_github:
-    needs: tag
-    if: needs.tag.outputs.created == 'true'
+    needs: [version, tag]
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
       packages: write
@@ -84,7 +103,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          ref: refs/tags/${{ needs.tag.outputs.name }}
+          ref: refs/tags/${{ needs.version.outputs.tag }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: package.json

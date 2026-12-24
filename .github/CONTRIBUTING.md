@@ -22,11 +22,28 @@ set up the project and lists its commands. By taking part you agree to the
 commit, and the second runs the unit tests before a push. Please don't skip them
 with `--no-verify`, because the pull request runs the same checks.
 
-Pull requests are squash merged, so `main` has one commit for each of them.
+## Checks on a pull request
+
+| Check                 | Runs                                                           |
+| --------------------- | -------------------------------------------------------------- |
+| `verify_pull_request` | Always: audit, format, lint, types, unit tests and both builds |
+| `Cypress`             | When ready for review, or on a draft with the checkbox checked |
+
+Dependabot's pull requests run only the first one. To run Cypress there too, add
+the line `- [x] Run Cypress` to the description. Checking it starts Cypress
+right away as `Cypress on request`, and other changes to a description start
+nothing. A new push cancels the checks of the push before it.
+
+Both have to pass before a merge. Pull requests are squash merged, so `main` has
+one commit for each of them.
 
 ## Dependencies
 
-Dependabot opens grouped updates every week and security updates right away.
+Dependabot opens pull requests for security updates only. Its limit for routine
+updates is 0, so they cannot start a pile of checks at once. Do those together
+in one pull request: `npm run update:packages:check` lists them for the project,
+and `npm run update:packages:check -- --cwd cypress` for the browser tests.
+
 Nothing is merged automatically. Two kinds of updates need a hand:
 
 - Angular majors go through `npm run update:angular`, which also changes the

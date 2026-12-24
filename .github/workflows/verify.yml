@@ -9,11 +9,18 @@ on:
 permissions:
   contents: read
 
+# A new push cancels the run of the push before it. A release has no pull
+# request, so it gets a group of its own and nothing cancels it.
+concurrency:
+  group: verify-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   # The rules of the main branch require a check with this name. Change it there
   # too, or no pull request can be merged.
   verify_pull_request:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -26,11 +33,18 @@ jobs:
           npm install --global "$(node --print
           "require('./package.json').packageManager")"
       - run: npm ci
+      # Only the types are needed here. The Cypress workflow runs the tests.
+      - run: npm run cypress:install
+        env:
+          CYPRESS_INSTALL_BINARY: '0'
       - run: npm audit
+      - run: npm audit --prefix cypress
       - run: npm run format:check
       - run: npm run lint
+      - run: npm run lint:cypress
       - run: npm run stylelint
       - run: npm run typecheck
+      - run: npm run typecheck:cypress
       # Both suites fail below 100 percent coverage.
       - run: npm test
       - run: npm run build

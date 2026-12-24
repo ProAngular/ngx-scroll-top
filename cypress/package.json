@@ -1,0 +1,32 @@
+{
+  "name": "ngx-scroll-top-cypress",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "open:component": "cypress open --component --browser chrome",
+    "run:component": "cypress run --component --browser chrome"
+  },
+  "packageManager": "npm@12.2.2",
+  "engines": {
+    "node": ">=24.24.0 <25",
+    "npm": ">=12.2.2 <13"
+  },
+  "devDependencies": {
+    "@angular-devkit/build-angular": "^22.3.2",
+    "axe-core": "^4.14.1",
+    "cypress": "^16.6.0"
+  },
+  "overrides": {
+    "@angular-devkit/build-angular": {
+      "http-proxy-middleware": "^4.2.2",
+      "terser": "^5.51.4"
+    }
+  },
+  "allowScripts": {
+    "@parcel/watcher@2.6.0": true,
+    "cypress@16.6.0": true,
+    "esbuild@0.28.2": true,
+    "lmdb@3.5.9": true,
+    "msgpackr-extract@3.0.7": true
+  }
+}
