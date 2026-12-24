@@ -1,13 +1,14 @@
 @if (shouldRenderButton()) {
   <button
-    (click)="scrollTop()"
-    [class.fade-in]="fadeState() === 'fading-in'"
-    [class.fade-out]="fadeState() === 'fading-out'"
-    [class.not-rendered]="isButtonNotRendered()"
-    [style.background-color]="backgroundColor()"
     aria-label="Scroll to top"
+    [class.fade-in]="fadeState() === FadeStateEnum.FADING_IN"
+    [class.fade-out]="fadeState() === FadeStateEnum.FADING_OUT"
+    [class.not-rendered]="fadeState() === FadeStateEnum.IDLE"
+    [style.animation-duration.ms]="animationMs"
+    [style.background-color]="backgroundColor()"
+    (click)="scrollTop()"
   >
-    <div class="content" #content>
+    <div #content class="content">
       <ng-content></ng-content>
     </div>
     @if (!content.innerHTML.length) {

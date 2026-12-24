@@ -1,0 +1,26 @@
+# Runs Cypress as soon as somebody checks "Run Cypress" in the description of a
+# draft or of one of Dependabot's pull requests. This is a workflow of its own, so
+# an edit that asks for nothing cannot replace the result of the Cypress check.
+name: Cypress on request
+
+on:
+  pull_request:
+    branches: [main]
+    types: [edited]
+
+permissions:
+  contents: read
+
+# There is no `concurrency` here, because any other edit would cancel a run that
+# was asked for. The workflow below has one, which a new push cancels.
+jobs:
+  cypress:
+    name: Cypress on request
+    # Only when this edit checked it. Every other pull request runs Cypress anyway.
+    if: |-
+      github.event.changes.body &&
+      contains(github.event.pull_request.body, '- [x] Run Cypress') &&
+      !contains(github.event.changes.body.from, '- [x] Run Cypress') &&
+      (github.event.pull_request.draft ||
+        github.event.pull_request.user.login == 'dependabot[bot]')
+    uses: ./.github/workflows/cypress.yml

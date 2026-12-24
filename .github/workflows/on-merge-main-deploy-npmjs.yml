@@ -1,28 +1,126 @@
-name: Verify and Deploy to npmjs
-
-permissions:
-  id-token: write
-  contents: read
+# npm only accepts a release from the workflow file it was told to trust, so
+# this file keeps its name. Rename it in the settings of the npm package first.
+name: Release
 
 on:
   push:
-    tags:
-      - 'v*'
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
-  deploy_npmjs_package:
+  # A merge that leaves the version alone finds its tag already there. Then every
+  # job below is skipped, because each one needs the one before it.
+  version:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      is_new: ${{ steps.version.outputs.is_new }}
+      tag: ${{ steps.version.outputs.tag }}
     steps:
-      - uses: actions/checkout@v6
-
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: 24
-          cache: npm
-          registry-url: 'https://registry.npmjs.org'
+          persist-credentials: false
+      - name: Look for the tag of the version in package.json
+        id: version
+        run: |
+          tag="v$(node --print "require('./package.json').version")"
+          # On a line of its own, so the job fails when GitHub does not answer.
+          existing="$(git ls-remote --tags origin "refs/tags/$tag")"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
-      - name: Update npm to latest
-        run: npm install -g npm@latest
+          if [ -n "$existing" ]; then
+            echo "$tag already exists, so there is nothing to release."
+            echo "is_new=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "$tag is new, so this merge releases it."
+            echo "is_new=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  # The pull request ran these checks, but maybe on an older `main`, and nobody
+  # can replace a version on npm.
+  verify:
+    needs: version
+    if: needs.version.outputs.is_new == 'true'
+    uses: ./.github/workflows/verify.yml
+
+  tag:
+    needs: [version, verify]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Tag the version
+        env:
+          TAG: ${{ needs.version.outputs.tag }}
+        run: |
+          git tag "$TAG"
+          git push origin "refs/tags/$TAG"
+
+  # Both publish jobs live in this workflow because a tag pushed with the
+  # workflow's own token does not start another one.
+  publish_npm:
+    needs: [version, tag]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # Lets npm trust this workflow and attach provenance, with no stored token.
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: refs/tags/${{ needs.version.outputs.tag }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+          registry-url: https://registry.npmjs.org
+      - name: Install the pinned npm version
+        run:
+          npm install --global "$(node --print
+          "require('./package.json').packageManager")"
       - run: npm ci
-      - run: npm run npm-build-package
-      - run: cd dist/npm && npm publish
+      - run: npm run build:package
+      - run: npm publish ./dist/npm
+
+  publish_github:
+    needs: [version, tag]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: refs/tags/${{ needs.version.outputs.tag }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - name: Install the pinned npm version
+        run:
+          npm install --global "$(node --print
+          "require('./package.json').packageManager")"
+      - run: npm ci
+      - run: npm run build:package
+      # Only this step uses GitHub's registry, because the dev dependencies in
+      # the same scope come from npm.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+          registry-url: https://npm.pkg.github.com
+      - run: npm publish ./dist/npm
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}

@@ -1,6 +1,13 @@
 {
   "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
   "version": 1,
+  "cli": {
+    "analytics": false,
+    "cache": {
+      "path": ".cache/angular"
+    },
+    "packageManager": "npm"
+  },
   "newProjectRoot": "projects",
   "projects": {
     "ngx-scroll-top": {
@@ -12,13 +19,11 @@
       },
       "root": "",
       "sourceRoot": "src",
-      "prefix": "app",
+      "prefix": "ngx",
       "architect": {
         "build": {
           "builder": "@angular/build:application",
           "options": {
-            "outputPath": "dist/ngx-scroll-top",
-            "index": "src/index.html",
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
@@ -28,18 +33,18 @@
                 "input": "public"
               }
             ],
-            "styles": [
-              "src/styles.scss"
-            ],
-            "scripts": []
+            "styles": ["src/styles.scss"],
+            "stylePreprocessorOptions": {
+              "includePaths": ["src/app/styles"]
+            }
           },
           "configurations": {
             "production": {
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "1.5mb",
-                  "maximumError": "2mb"
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
                 },
                 {
                   "type": "anyComponentStyle",
@@ -57,6 +62,16 @@
           },
           "defaultConfiguration": "production"
         },
+        "package": {
+          "builder": "@angular/build:library",
+          "options": {
+            "outputPath": "dist/npm",
+            "stylePreprocessorOptions": {
+              "includePaths": ["src/app/styles"]
+            },
+            "tsConfig": "tsconfig.lib.json"
+          }
+        },
         "serve": {
           "builder": "@angular/build:dev-server",
           "configurations": {
@@ -69,74 +84,27 @@
           },
           "defaultConfiguration": "development"
         },
-        "extract-i18n": {
-          "builder": "@angular/build:extract-i18n"
-        },
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "runnerConfig": "vitest.config.mjs",
-            "coverageInclude": [
-              "src/app/public/**/*.ts"
-            ],
-            "coverageExclude": [
-              "**/*.spec.ts",
-              "**/public.ts"
-            ],
-            "coverageReporters": [
-              "text",
-              "text-summary",
-              "html",
-              "lcov",
-              "json-summary"
-            ]
+            "coverageInclude": ["src/**/*.ts"],
+            "isolate": true,
+            "runnerConfig": "src/vitest.config.ts",
+            "watch": false
           }
         },
         "lint": {
           "builder": "@angular-eslint/builder:lint",
           "options": {
             "lintFilePatterns": [
-              "src/**/*.ts",
-              "src/**/*.html"
-            ]
+              ".scripts/**/*.ts",
+              "src/**/*.html",
+              "src/**/*.ts"
+            ],
+            "maxWarnings": 0
           }
         }
       }
-    }
-  },
-  "cli": {
-    "cache": {
-      "enabled": true,
-      "path": ".cache/angular"
-    },
-    "schematicCollections": [
-      "@angular-eslint/schematics"
-    ]
-  },
-  "schematics": {
-    "@schematics/angular:component": {
-      "type": "component"
-    },
-    "@schematics/angular:directive": {
-      "type": "directive"
-    },
-    "@schematics/angular:service": {
-      "type": "service"
-    },
-    "@schematics/angular:guard": {
-      "typeSeparator": "."
-    },
-    "@schematics/angular:interceptor": {
-      "typeSeparator": "."
-    },
-    "@schematics/angular:module": {
-      "typeSeparator": "."
-    },
-    "@schematics/angular:pipe": {
-      "typeSeparator": "."
-    },
-    "@schematics/angular:resolver": {
-      "typeSeparator": "."
     }
   }
 }

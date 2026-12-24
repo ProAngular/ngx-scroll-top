@@ -1,36 +1,36 @@
+@use 'colors' as colors;
+
 :host {
   position: fixed;
   transition: all 0.1s ease-in-out;
 }
 
 div.content {
-  align-content: center;
   align-items: center;
   border-radius: 50%;
   color: inherit;
   display: flex;
-  flex-direction: column;
-  flex-wrap: nowrap;
+  flex-flow: column nowrap;
   font-size: inherit;
-  justify-content: center;
   overflow: hidden;
+  place-content: center center;
 }
 
 div.content,
 div.content > * {
-  height: 100%;
-  max-height: 100%;
-  max-width: 100%;
-  width: 100%;
+  block-size: 100%;
+  inline-size: 100%;
+  max-block-size: 100%;
+  max-inline-size: 100%;
 }
 
 button {
-  border-radius: 50%;
   border: none;
+  border-radius: 50%;
   box-shadow:
-    0px 3px 5px -1px rgba(0, 0, 0, 0.2),
-    0px 6px 10px 0px rgba(0, 0, 0, 0.14),
-    0px 1px 18px 0px rgba(0, 0, 0, 0.12);
+    0 3px 5px -1px colors.$shadow-umbra,
+    0 6px 10px 0 colors.$shadow-penumbra,
+    0 1px 18px 0 colors.$shadow-ambient;
   box-sizing: border-box;
   color: inherit;
   cursor: pointer;
@@ -38,7 +38,6 @@ button {
   flex-shrink: 0;
   font-size: inherit;
   margin: 0;
-  outline: none;
   overflow: hidden;
   padding: 0;
   position: relative;
@@ -52,16 +51,45 @@ button {
 
 button,
 button > svg {
-  height: 100%;
-  width: 100%;
+  block-size: 100%;
+  inline-size: 100%;
 }
 
 svg.default-content {
-  left: 0;
+  inset-block-start: 0;
+  inset-inline-start: 0;
   position: absolute;
-  top: 0;
 }
 
 button.not-rendered {
   opacity: 0;
+}
+
+// The template sets how long both of them take.
+button.fade-in {
+  animation: fade-in ease-in forwards;
+}
+
+button.fade-out {
+  animation: fade-out ease-out forwards;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
 }

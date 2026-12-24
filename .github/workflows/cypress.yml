@@ -1,0 +1,51 @@
+name: Cypress
+
+on:
+  pull_request:
+    branches: [main]
+    # Without `edited`, because every change to the title or description would
+    # test the same commit again. "Cypress on request" handles the checkbox.
+    types: [opened, reopened, synchronize, ready_for_review]
+  # "Cypress on request" runs the same job.
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cypress-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  cypress:
+    name: Cypress
+    # Drafts and Dependabot's pull requests run this only when their description
+    # asks for it. The rule is here and not in the trigger, because GitHub counts
+    # a skipped job as passed but waits forever for a check that never starts.
+    if: |-
+      contains(github.event.pull_request.body, '- [x] Run Cypress') ||
+      (!github.event.pull_request.draft &&
+        github.event.pull_request.user.login != 'dependabot[bot]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+      - name: Install the pinned npm version
+        run:
+          npm install --global "$(node --print
+          "require('./package.json').packageManager")"
+      - run: npm ci
+      - run: npm run cypress:install
+      - run: npm run test:component
+      - name: Keep the screenshots of failed tests
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cypress-screenshots
+          path: cypress/screenshots
+          if-no-files-found: ignore

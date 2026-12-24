@@ -1,11 +1,9 @@
 import {
   ApplicationConfig,
-  provideZonelessChangeDetection,
+  provideBrowserGlobalErrorListeners,
 } from '@angular/core';
-import { provideRouter } from '@angular/router';
 
-import { routes } from './app.routes';
-
+/** Providers for the demo application. */
 export const appConfig: ApplicationConfig = {
-  providers: [provideZonelessChangeDetection(), provideRouter(routes)],
+  providers: [provideBrowserGlobalErrorListeners()],
 };

@@ -1,6 +1,28 @@
-@use 'app/styles/html.scss';
-@use 'app/styles/body.scss';
-@use 'app/styles/headers.scss';
+@use 'theme' as theme;
+@use 'tokens' as tokens;
 
-@use 'app/styles/material.scss';
-@use 'app/styles/material-forms.scss';
+html {
+  block-size: 100%;
+}
+
+body {
+  background-color: var(--color-surface);
+  block-size: 100%;
+  font-family: var(--font-body);
+  inline-size: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+h1,
+h2 {
+  font-weight: 600;
+}
+
+h1 {
+  font-size: 28px;
+}
+
+h2 {
+  font-size: 24px;
+}

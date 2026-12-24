@@ -1,263 +1,123 @@
 <div align="center">
   <a href="https://www.ProAngular.com" target="_blank">
-    <img src="https://raw.githubusercontent.com/ProAngular/ngx-scroll-top/refs/heads/main/public/images/pro-angular-logo.png" />
+    <img alt="Pro Angular" src="https://raw.githubusercontent.com/ProAngular/ngx-scroll-top/refs/heads/main/public/images/pro-angular-logo.png" />
   </a>
-  <h1 align="center">
-    @proangular/ngx-scroll-top
-  </h1>
+  <h1 align="center">@proangular/ngx-scroll-top</h1>
   <p align="center">
-    <a href="https://www.ProAngular.com" target="_blank">
-      ProAngular
-    </a>&nbsp;&nbsp;|&nbsp;&nbsp;
-    <a href="https://github.com/ProAngular/ngx-scroll-top" target="_blank">
-      GitHub Repo
-    </a>&nbsp;&nbsp;|&nbsp;&nbsp;
-    <a href="https://www.npmjs.com/@proangular/ngx-scroll-top" target="_blank">
-      NPM Package
-    </a>&nbsp;&nbsp;|&nbsp;&nbsp;
-    <a href="https://www.ProAngular.com/demos/ngx-scroll-top" target="_blank">
-      Demo Page
+    A small button for Angular that goes back to the top of the page.
+  </p>
+  <p align="center">
+    <a href="https://www.ProAngular.com/demos/ngx-scroll-top">Demo</a>
+    &nbsp;|&nbsp;
+    <a href="https://www.npmjs.com/package/@proangular/ngx-scroll-top">npm</a>
+    &nbsp;|&nbsp;
+    <a href="https://github.com/ProAngular/ngx-scroll-top">GitHub</a>
+  </p>
+  <p align="center">
+    <a href="https://www.npmjs.com/package/@proangular/ngx-scroll-top">
+      <img alt="Version on npm" src="https://img.shields.io/npm/v/@proangular/ngx-scroll-top.svg" />
+    </a>
+    <a href="https://bundlephobia.com/package/@proangular/ngx-scroll-top">
+      <img alt="Size" src="https://img.shields.io/bundlephobia/minzip/@proangular/ngx-scroll-top.svg" />
+    </a>
+    <a href="https://github.com/ProAngular/ngx-scroll-top/blob/main/LICENSE">
+      <img alt="License" src="https://img.shields.io/npm/l/@proangular/ngx-scroll-top.svg" />
     </a>
   </p>
-  <p align="center">
-    A simple, configurable, lightweight back to top button for your Angular projects.
-  </p>
+  <img alt="The button appears while the page scrolls down and leads back to the top" src="https://raw.githubusercontent.com/ProAngular/ngx-scroll-top/refs/heads/main/public/images/demo-scroll-top.gif" />
 </div>
 
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
+## Install
 
-<p align="center">
-  <a href="https://www.npmjs.com/@proangular/ngx-scroll-top" target="_blank">
-    <img src="https://badge.fury.io/js/@proangular%2Fngx-scroll-top.svg" >
-  </a>
-  <a href="https://bundlephobia.com/result?p=ProAngular/ngx-scroll-top" target="_blank">
-    <img src="https://img.shields.io/bundlephobia/minzip/@proangular/ngx-scroll-top.svg" >
-  </a>
-  <a href="/LICENSE" target="_blank">
-    <img src="https://img.shields.io/npm/l/express.svg?maxAge=2592000" >
-  </a>
-</p>
-
-<!--
-<p align="center">
-  <a href="https://github.com/ProAngular/ngx-scroll-top/actions/workflows/on-merge-main-deploy-gpr.yml" target="_blank">
-    <img src="https://github.com/ProAngular/ngx-scroll-top/actions/workflows/on-merge-main-deploy-gpr.yml/badge.svg" >
-  </a>
-  <a href="https://github.com/ProAngular/ngx-scroll-top/actions/workflows/on-merge-main-deploy-npmjs.yml" target="_blank">
-    <img src="https://github.com/ProAngular/ngx-scroll-top/actions/workflows/on-merge-main-deploy-npmjs.yml/badge.svg" >
-  </a>
-</p>
--->
-
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
-
-<p align="center">
-  <code>ng add @proangular/ngx-scroll-top</code>
-</p>
-<p align="center">
-  <img src="https://raw.githubusercontent.com/ProAngular/ngx-scroll-top/refs/heads/main/public/images/demo-scroll-top.gif" />
-</p>
-<p align="center">
-  <a href="https://www.ProAngular.com/demos/ngx-scroll-top" target="_blank">Click here to preview it live!</a>
-</p>
-
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
-
-## 📇 Index <a name="index"></a>
-
-- [📦 Installation](#installation)
-  - [📋 Prerequisites](#prerequisites)
-  - [📥 Install Scroll Top Component](#install-scroll-top-component)
-- [💻 Usage](#usage)
-- [📚 Component API](#api)
-- [🔄 Compatibility](#compatibility)
-- [🤝 Issues & Contribution](#development)
-- [⚖️ Licensing](#licensing)
-- [🏁 Wrapping Up](#wrapping-up)
-
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
-
-## 📦 Installation <a name="installation"></a>
-
-Using Node Package Manager ([NPM][url-node-js]) in a new terminal window run the
-following commands to install the required dependencies.
-
-### 📋 Prerequisites <a name="prerequisites"></a>
-
-**Angular Material**
-
-More information on theming Angular Material:
-https://material.angular.io/guide/theming
-
-```bash
-ng add @angular/material
+```sh
+npm install @proangular/ngx-scroll-top
 ```
 
-### 📥 Install Scroll Top Component <a name="install-scroll-top-component"></a>
+It only needs Angular itself. The major version matches the Angular major:
 
-```bash
-ng add @proangular/ngx-scroll-top@latest
+| Angular  | Install                                        |
+| -------- | ---------------------------------------------- |
+| 22       | `npm install @proangular/ngx-scroll-top@22`    |
+| 21       | `npm install @proangular/ngx-scroll-top@21`    |
+| 20       | `npm install @proangular/ngx-scroll-top@20`    |
+| 19       | `npm install @proangular/ngx-scroll-top@19`    |
+| 15 to 18 | Not tested                                     |
+| 12 to 14 | `npm install @proangular/ngx-scroll-top@1.1.8` |
+
+## Use
+
+Add the component to the `imports` of the one that's on every page, usually the
+root component:
+
+```ts
+import { NgxScrollTopComponent } from '@proangular/ngx-scroll-top';
+
+@Component({
+  imports: [NgxScrollTopComponent],
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {}
 ```
 
-or
+Then put it in the template. Without any input it's a blue button with a white
+arrow:
 
-```bash
-npm install @proangular/ngx-scroll-top --save
+```angular
+<ngx-scroll-top />
 ```
 
-<p align="right">[ <a href="#index">🔍 Index</a> ]</p>
+You can change its colors, size and position, and put your own content in it:
 
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
-
-## 💻 Usage <a name="usage"></a>
-
-Default (blue button with white icon)
-
-```html
-<ngx-scroll-top></ngx-scroll-top>
-```
-
-Customization with optional inputs and icon
-
-```html
+```angular
 <ngx-scroll-top
   backgroundColor="#0D58C0"
-  [bottomOffset]="footer.height"
-  [displayAtYPosition]="1000"
+  bottomOffset="420px"
   fontColor="#FFFAFA"
   fontSize="2rem"
   height="3rem"
   position="left"
-  [zIndex]="1"
   width="3rem"
+  [displayAtYPosition]="1000"
+  [zIndex]="1"
   >&#8686;</ngx-scroll-top
 >
 ```
 
-<p align="right">[ <a href="#index">🔍 Index</a> ]</p>
+## Inputs
 
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
+| Input                | Type                | Default   | What it does                                                                                    |
+| -------------------- | ------------------- | --------- | ----------------------------------------------------------------------------------------------- |
+| `backgroundColor`    | `string`            | `#0D58C0` | Color of the button, any value that CSS takes for `background-color`                            |
+| `bottomOffset`       | `string \| number`  | `0px`     | How far the button stays above the bottom of the page, for example the height of your footer    |
+| `displayAtYPosition` | `string \| number`  | `420px`   | How far somebody has to scroll down before the button appears                                   |
+| `fontColor`          | `string`            | `#FFFFFF` | Color of the arrow or of your own content, any value that CSS takes for `color`                 |
+| `fontSize`           | `string`            | `16px`    | Text size of your own content, any value that CSS takes for `font-size`                         |
+| `height`             | `string`            | `40px`    | Height of the button                                                                            |
+| `position`           | `'left' \| 'right'` | `right`   | The side of the window that the button is on                                                    |
+| `width`              | `string`            | `40px`    | Width of the button                                                                             |
+| `zIndex`             | `number`            | `999`     | The `z-index` of the button, in case it has to go above or below something like a sticky header |
 
-## 📚 Component API <a name="api"></a>
+`bottomOffset` and `displayAtYPosition` are in pixels, so `250` and `'250px'`
+are the same.
 
-| Input                  | Value Typing     | Default Value    | Description                                                                                                                                      |
-| ---------------------- | ---------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **backgroundColor**    | string           | `#0D58C0`        | Background color of the back to top button. Define any 'x' css property available for 'background-color: x'.                                     |
-| **bottomOffset**       | string \| number | `0px`            | Offset px from bottom of page when scrolled to bottom. For example this can be used to make sure the back to top button never overlaps a footer. |
-| **displayAtYPosition** | string \| number | `420px`          | The back to top button will not be displayed until the user scrolls to the provided Y (vertical px) coordinate on the page.                      |
-| **fontColor**          | string           | `#FFFFFF`        | The font color for the nested content within the back to top button. Define any 'x' css property available for 'color: x'.                       |
-| **fontSize**           | string           | `16px`           | The font size for the nested content within the back to top button. Define any 'x' css property available for 'font-size: x'.                    |
-| **height**             | string           | `32px` \| `1rem` | Height of back to top button in string format.                                                                                                   |
-| **position**           | left \| right    | `right`          | Position on-screen where the back to top button is displayed.                                                                                    |
-| **width**              | string           | `32px` \| `1rem` | Width of back to top button in string format.                                                                                                    |
-| **zIndex**             | number           | `999`            | Style the z-index for the back to top button as needed for correct layer height adjustment. This can be useful when working with sticky headers. |
+## Contributing
 
-<p align="right">[ <a href="#index">🔍 Index</a> ]</p>
+Found a problem or have an idea?
+[Open an issue](https://github.com/ProAngular/ngx-scroll-top/issues). If you'd
+like to change something yourself, start with the
+[contributing guide](https://github.com/ProAngular/ngx-scroll-top/blob/main/.github/CONTRIBUTING.md).
+Thanks to everyone who helps out!
 
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
+## Support
 
-## 🔄 Compatibility <a name="compatibility"></a>
+| Type                                                                                                                                                                    | Info                                                           |
+| :---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------- |
+| <img alt="Email" width="48" src="https://raw.githubusercontent.com/ProAngular/ngx-scroll-top/refs/heads/main/.github/images/ng-icons/email.svg" />                      | webmaster@codytolene.com                                       |
+| <img alt="GitHub" width="48" src="https://raw.githubusercontent.com/ProAngular/ngx-scroll-top/refs/heads/main/.github/images/simple-icons/github.svg" />                | https://github.com/sponsors/CodyTolene                         |
+| <img alt="Buy Me a Coffee" width="48" src="https://raw.githubusercontent.com/ProAngular/ngx-scroll-top/refs/heads/main/.github/images/simple-icons/buymeacoffee.svg" /> | https://www.buymeacoffee.com/codytolene                        |
+| <img alt="Bitcoin" width="48" src="https://raw.githubusercontent.com/ProAngular/ngx-scroll-top/refs/heads/main/.github/images/simple-icons/bitcoin-btc-logo.svg" />     | bc1qfx3lvspkj0q077u3gnrnxqkqwyvcku2nml86wmudy7yf2u8edmqq0a5vnt |
 
-| Angular version | @proangular/ngx-scroll-top | Install                                   |
-| --------------- | -------------------------- | ----------------------------------------- |
-| v22             | v22.X                      | `ng add @proangular/ngx-scroll-top@^22`   |
-| v21             | v21.X                      | `ng add @proangular/ngx-scroll-top@^21`   |
-| v20             | v20.X                      | `ng add @proangular/ngx-scroll-top@^20`   |
-| v19             | v19.X                      | `ng add @proangular/ngx-scroll-top@^19`   |
-| v18             | ------                     | Untested                                  |
-| v17             | ------                     | Untested                                  |
-| v16             | ------                     | Untested                                  |
-| v15             | ------                     | Untested                                  |
-| v14             | v1.x.x                     | `ng add @proangular/ngx-scroll-top@1.1.8` |
-| v13             | v1.x.x                     | `ng add @proangular/ngx-scroll-top@1.1.8` |
-| v12             | v1.x.x                     | `ng add @proangular/ngx-scroll-top@1.1.8` |
+## License
 
-<p align="right">[ <a href="#index">🔍 Index</a> ]</p>
-
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
-
-## 🤝 Issues & Contribution <a name="development"></a>
-
-Please submit all issues, and feature requests here:
-[https://github.com/ProAngular/ngx-scroll-top/issues](https://github.com/ProAngular/ngx-scroll-top/issues)
-
-Contribution:
-
-1. Clone the repo and create a new branch:
-
-- `git clone https://github.com/ProAngular/ngx-scroll-top.git`
-- `git checkout -b username/feature-or-bug-description`
-
-2. Bump up the version of package in `package.json` and `package-lock.json`,
-   commit all changes, push.
-
-- `git add -A`
-- `git commit -m "My commit message"`
-- `git push origin username/feature-or-bug-description`
-
-3. Submit code in published PR for review and approval. Add a good description
-   and link any possible user stories or bugs.
-
-- [Create a new pull request](https://github.com/ProAngular/ngx-scroll-top/compare).
-
-4. Allow CI actions to completely run and verify files.
-5. Add/ping reviewers and await approval.
-
-Thank you for any and all contributions!
-
-<p align="right">[ <a href="#index">🔍 Index</a> ]</p>
-
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
-
-## ⚖️ Licensing <a name="licensing"></a>
-
-This project is licensed under the **MIT** License. See the
-[LICENSE](LICENSE.md) file for the pertaining license text.
-
-`SPDX-License-Identifier: MIT`
-
-<p align="right">[ <a href="#index">🔍 Index</a> ]</p>
-
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
-
-## 🏁 Wrapping Up <a name="wrapping-up"></a>
-
-Thank you to the entire Angular team and community for such a great framework to
-build upon. If you have any questions, please let me know by opening an issue
-[here][url-new-issue].
-
-| Type                                                                                                                                                  | Info                                                           |
-| :---------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------- |
-| <img width="48" src="https://raw.githubusercontent.com/ProAngular/ngx-scroll-top/refs/heads/main/.github/images/ng-icons/email.svg" />                | webmaster@codytolene.com                                       |
-| <img width="48" src="https://raw.githubusercontent.com/ProAngular/ngx-scroll-top/refs/heads/main/.github/images/simple-icons/github.svg" />           | https://github.com/sponsors/CodyTolene                         |
-| <img width="48" src="https://raw.githubusercontent.com/ProAngular/ngx-scroll-top/refs/heads/main/.github/images/simple-icons/buymeacoffee.svg" />     | https://www.buymeacoffee.com/codytolene                        |
-| <img width="48" src="https://raw.githubusercontent.com/ProAngular/ngx-scroll-top/refs/heads/main/.github/images/simple-icons/bitcoin-btc-logo.svg" /> | bc1qfx3lvspkj0q077u3gnrnxqkqwyvcku2nml86wmudy7yf2u8edmqq0a5vnt |
-
-Fin. Happy programming friend!
-
-Cody Tolene
-
-<!-- LINKS -->
-
-[url-new-issue]: https://github.com/ProAngular/ngx-scroll-top/issues
-[url-node-js]: https://nodejs.org/
+[MIT](https://github.com/ProAngular/ngx-scroll-top/blob/main/LICENSE)

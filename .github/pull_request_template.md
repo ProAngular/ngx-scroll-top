@@ -1,11 +1,19 @@
 ### Description
 
-A brief overview of your completed or ongoing work.
+What changed and why.
 
-### Developement Checklist
+### Preview
 
-- [ ] Bump version up (`package.json` **and** `package-lock.json`)
+Add a screenshot or a short video if something looks different.
 
-### Preview(s)
+### Optional checks
 
-- Add screenshots, gifs, videos, etc. here for a quick preview if applicable.
+Cypress always runs once a pull request is ready for review. Check this to run
+it on a draft too.
+
+- [ ] Run Cypress
+
+### Changelog
+
+- [ ] The version is bumped in `package.json` and `package-lock.json`, or this
+      change does not need a release.
